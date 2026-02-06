@@ -1,17 +1,41 @@
 package es.abelramirez;
 
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.net.UnknownHostException;
+
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+        final String HOST = "localhost";
+        final int PORT =6004;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+        System.setProperty("javax.net.ssl.trustStore", "ssl/client_truststore.jks");
+
+        System.setProperty("javax.net.ssl.trustStorePassword", "123456");
+        try{
+            SSLSocketFactory sf = (SSLSocketFactory) SSLSocketFactory.getDefault();
+            try(SSLSocket cliente = (SSLSocket) sf.createSocket(HOST,PORT)) {
+                System.out.println("Contaxto al servidor Iniciando Handshake");
+                cliente.startHandshake();
+                DataOutputStream flujoSalida = new DataOutputStream(cliente.getOutputStream());
+                DataInputStream flujoEntrada = new DataInputStream(cliente.getInputStream());
+
+                String mensajeEnvio = "Mensaje secreto enviado por SSL";
+                flujoSalida.writeUTF(mensajeEnvio);
+                String respuesta = flujoEntrada.readUTF();
+                System.out.println("Respuesta recibida: "+respuesta);
+            } catch (UnknownHostException e) {
+                throw new RuntimeException(e);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        } catch (RuntimeException e) {
+            throw new RuntimeException(e);
         }
     }
 }

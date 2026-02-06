@@ -13,7 +13,7 @@ public class Main {
     public static void main(String[] args) {
         final int PUERTO =6004;
 
-        System.setProperty("javax.net.keyStore","ssl/server_keystore.jks");
+        System.setProperty("javax.net.ssl.keyStore", "ssl/server_keystore.jks");
         System.setProperty("javax.net.ssl.keyStorePassword", "123456");
         try{
             SSLServerSocketFactory ssf = (SSLServerSocketFactory) SSLServerSocketFactory.getDefault();
